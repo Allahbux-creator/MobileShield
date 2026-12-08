@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MobileShield | Security Dashboard</title>
+
+<style>
+:root{
+--bg:#0b1220;
+--panel:#121d30;
+--panel2:#18263d;
+--text:#e8eef8;
+--muted:#9aabc2;
+--accent:#42d3b2;
+--blue:#6ea8fe;
+--border:#263751;
+--red:#ff7272;
+--yellow:#f4c96b;
+}
+
+*{box-sizing:border-box}
+
+body{
+margin:0;
+background:var(--bg);
+color:var(--text);
+font:15px/1.5 Segoe UI,Arial,sans-serif
+}
+
+header{
+padding:25px max(22px,calc((100% - 1120px)/2));
+border-bottom:1px solid var(--border);
+background:#0e192b
+}
+
+h1{margin:0;font-size:27px}
+header p{margin:5px 0 0;color:var(--muted)}
+
+main{
+max-width:1120px;
+margin:25px auto;
+padding:0 20px
+}
+
+nav{
+display:flex;
+gap:9px;
+flex-wrap:wrap;
+margin-bottom:20px
+}
+
+nav button,.btn{
+border:1px solid var(--border);
+background:var(--panel2);
+color:var(--text);
+padding:10px 15px;
+border-radius:9px;
+cursor:pointer
+}
+
+nav button.active,.btn.primary{
+background:var(--accent);
+color:#06221c;
+border-color:var(--accent);
+font-weight:700
+}
+
+.panel{
+background:var(--panel);
+border:1px solid var(--border);
+border-radius:14px;
+padding:20px;
+margin-bottom:18px
+}
+
+h2{font-size:19px;margin:0 0 14px}
+h3{font-size:16px;margin:0 0 10px}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+gap:14px
+}
+
+.stat{
+background:var(--panel2);
+padding:16px;
+border-radius:11px;
+border:1px solid var(--border)
+}
+
+.stat small{
+display:block;
+color:var(--muted);
+margin-bottom:7px
+}
+
+.stat strong{font-size:20px}
+
+.good{color:var(--accent)}
+.warn{color:var(--yellow)}
+.bad{color:var(--red)}
+
+.muted{color:var(--muted)}
+.hidden{display:none}
+
+label{
+display:block;
+margin:12px 0 6px;
+color:#c9d5e7
+}
+
+input,select{
+width:100%;
+padding:11px;
+border-radius:8px;
+border:1px solid var(--border);
+background:#0d1727;
+color:var(--text)
+}
+
+.checks{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+gap:9px
+}
+
+.check{
+background:var(--panel2);
+padding:10px;
+border-radius:8px
+}
+
+.check input{
+width:auto;
+margin-right:8px
+}
+
+.result{
+font-size:28px;
+font-weight:700;
+margin:8px 0
+}
+
+.tag{
+display:inline-block;
+padding:4px 9px;
+border-radius:20px;
+background:#253b50;
+color:var(--accent);
+font-size:12px
+}
+
+button:disabled{
+opacity:.5;
+cursor:not-allowed
+}
+
+.actions{
+display:flex;
+gap:9px;
+flex-wrap:wrap;
+margin-top:15px
+}
+
+ul{padding-left:20px}
+
+.notice{
+font-size:13px;
+color:var(--muted);
+margin-top:12px
+}
+
+footer{
+text-align:center;
+color:var(--muted);
+padding:25px
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🛡️ MobileShield</h1>
+<p>Android & Windows Security Monitoring System</p>
+</header>
+
+<main>
+
+<nav>
+<button class="active" data-tab="overview">Security Overview</button>
+<button data-tab="windows">Windows Security</button>
+<button data-tab="privacy">Privacy Permission Analyzer</button>
+<button data-tab="wifi">Wi-Fi Security Analyzer</button>
+</nav>
+
+<!-- SECURITY OVERVIEW -->
+
+<section id="overview" class="tab">
+
+<div class="panel">
+<h2>System Overview</h2>
+
+<div class="grid">
+
+<div class="stat">
+<small>Backend</small>
+<strong id="backendStatus" class="warn">Checking...</strong>
+</div>
+
+<div class="stat">
+<small>Android Device</small>
+<strong id="deviceStatus">Not Connected</strong>
+</div>
+
+<div class="stat">
+<small>Monitoring</small>
+<strong id="monitorStatus">Checking...</strong>
+</div>
+
+<div class="stat">
+<small>Last Updated</small>
+<strong id="lastUpdated" style="font-size:14px">—</strong>
+</div>
+
+</div>
+
+<div class="actions">
+<button class="btn primary" id="refreshBtn">Refresh Status</button>
+</div>
+
+<p class="notice">
+The dashboard reads status from your local Python backend.
+Android will remain "Not Connected" until an Android client is built and connected.
+</p>
+</div>
+
+<div class="panel">
+<h2>Project Modules</h2>
+
+<div class="grid">
+
+<div class="stat">
+<h3>Privacy Permission Analyzer</h3>
+<span class="tag">Available</span>
+<p class="muted">Manually assess selected app permissions.</p>
+</div>
+
+<div class="stat">
+<h3>Wi-Fi Security Analyzer</h3>
+<span class="tag">Live + Checklist</span>
+<p class="muted">Monitor Windows Wi-Fi information and review router security.</p>
+</div>
+
+<div class="stat">
+<h3>Android Monitoring</h3>
+<span class="tag">Development stage</span>
+<p class="muted">Device connection will be added in a later milestone.</p>
+</div>
+
+</div>
+</div>
+
+</section>
+
+<!-- PRIVACY ANALYZER -->
+
+<section id="windows" class="tab hidden">
+
+  <div class="panel">
+    <h2>🛡️ Windows Defender Monitoring</h2>
+    <p class="muted">Live security status retrieved from Windows.</p>
+
+    <div class="grid">
+      <div class="stat">
+        <small>Antivirus</small>
+        <strong id="defAntivirus">Loading...</strong>
+      </div>
+      <div class="stat">
+        <small>Real-Time Protection</small>
+        <strong id="defRealtime">Loading...</strong>
+      </div>
+      <div class="stat">
+        <small>Antispyware</small>
+        <strong id="defAntispyware">Loading...</strong>
+      </div>
+      <div class="stat">
+        <small>Antimalware Service</small>
+        <strong id="defService">Loading...</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>🔥 Windows Firewall Monitoring</h2>
+    <p class="muted">Firewall profile status.</p>
+
+    <div class="grid">
+      <div class="stat">
+        <small>Domain Profile</small>
+        <strong id="fwDomain">Loading...</strong>
+      </div>
+      <div class="stat">
+        <small>Private Profile</small>
+        <strong id="fwPrivate">Loading...</strong>
+      </div>
+      <div class="stat">
+        <small>Public Profile</small>
+        <strong id="fwPublic">Loading...</strong>
+      </div>
+    </div>
+
+    <p class="notice" id="windowsUpdated">Waiting for security data...</p>
+
+    <div class="actions">
+      <button class="btn primary" id="refreshWindowsBtn">
+        Refresh Windows Security
+      </button>
+    </div>
+
+    <p class="notice bad" id="windowsError" style="display:none"></p>
+  </div>
+
+</section>
+
+
+<section id="privacy" class="tab hidden">
+
+<div class="panel">
+
+<h2>Privacy Permission Analyzer</h2>
+
+<p class="muted">
+Enter an app name and select the permissions it requests.
+This is a manual, educational assessment.
+</p>
+
+<label for="appName">Application Name</label>
+<input id="appName" placeholder="e.g. Sample Social App">
+
+<label for="category">Application Category</label>
+
+<select id="category">
+<option>Social Media</option>
+<option>Messaging</option>
+<option>Gaming</option>
+<option>Shopping</option>
+<option>Entertainment</option>
+<option>Other</option>
+</select>
+
+<label>Select permissions</label>
+<div class="checks" id="permissionChecks"></div>
+
+<div class="actions">
+<button class="btn primary" id="analyzeBtn">Analyze Permissions</button>
+<button class="btn" id="clearBtn">Clear</button>
+</div>
+
+</div>
+
+<div class="panel hidden" id="privacyResult">
+
+<h2>Assessment Result</h2>
+
+<div class="result" id="riskScore">0 / 100</div>
+<span class="tag" id="riskLevel">Low Risk</span>
+
+<p id="resultApp" class="muted"></p>
+
+<h3>Selected Permissions</h3>
+<ul id="selectedList"></ul>
+
+<h3>Recommendations</h3>
+<ul id="recommendations"></ul>
+
+<button class="btn" onclick="window.print()">Print Report</button>
+
+</div>
+
+<p class="notice">
+Disclaimer: This rule-based score is for learning and awareness.
+It does not detect malware or prove that an app is malicious.
+Permission risk depends on the app's purpose and how each permission is used.
+</p>
+
+</section>
+
+<!-- WIFI ANALYZER -->
+
+<section id="wifi" class="tab hidden">
+
+<!-- NEW LIVE WINDOWS WIFI CARD -->
+
+<div class="panel">
+
+<h2>📡 Live Windows Wi-Fi Status</h2>
+
+<p class="muted">
+Automatically retrieved from your Windows laptop through the MobileShield Python backend.
+</p>
+
+<div class="grid">
+
+<div class="stat">
+<small>Connection Status</small>
+<strong id="liveWifiStatus" class="warn">Loading...</strong>
+</div>
+
+<div class="stat">
+<small>Network Name (SSID)</small>
+<strong id="liveWifiSSID">Loading...</strong>
+</div>
+
+<div class="stat">
+<small>Signal Strength</small>
+<strong id="liveWifiSignal">Loading...</strong>
+</div>
+
+<div class="stat">
+<small>Authentication</small>
+<strong id="liveWifiAuth">Loading...</strong>
+</div>
+
+</div>
+
+<p class="notice" id="liveWifiUpdated">
+Waiting for Wi-Fi data...
+</p>
+
+<div class="actions">
+<button class="btn primary" id="refreshWifiBtn">
+Refresh Wi-Fi Status
+</button>
+</div>
+
+<div id="liveWifiError" class="notice bad" style="display:none"></div>
+
+</div>
+
+<!-- EXISTING MANUAL WIFI ANALYZER -->
+
+<div class="panel">
+
+<h2>Wi-Fi Security Analyzer</h2>
+
+<p class="muted">
+Select the security type shown in your router or device Wi-Fi settings.
+</p>
+
+<label for="wifiName">Wi-Fi Network Name (optional)</label>
+<input id="wifiName" placeholder="Your network name">
+
+<label for="wifiType">Wi-Fi Security Type</label>
+
+<select id="wifiType">
+<option value="">Select security type</option>
+<option value="wpa3">WPA3-Personal</option>
+<option value="wpa2">WPA2-Personal (AES)</option>
+<option value="wpa">WPA / WPA2 mixed or older WPA</option>
+<option value="wep">WEP</option>
+<option value="open">Open / No password</option>
+</select>
+
+<label>Security checklist</label>
+
+<div class="checks">
+
+<label class="check">
+<input type="checkbox" id="routerPass">
+Router admin password changed
+</label>
+
+<label class="check">
+<input type="checkbox" id="wpsOff">
+WPS disabled
+</label>
+
+<label class="check">
+<input type="checkbox" id="firmware">
+Router firmware is updated
+</label>
+
+<label class="check">
+<input type="checkbox" id="guest">
+Guest network used for visitors/IoT
+</label>
+
+</div>
+
+<div class="actions">
+<button class="btn primary" id="wifiAnalyze">
+Assess Wi-Fi Security
+</button>
+</div>
+
+</div>
+
+<div class="panel hidden" id="wifiResult">
+
+<h2>Wi-Fi Assessment</h2>
+
+<div class="result" id="wifiLevel"></div>
+
+<p id="wifiAdvice"></p>
+
+<ul id="wifiTips"></ul>
+
+</div>
+
+<p class="notice">
+Live status reads the Wi-Fi connection of this Windows laptop only.
+It does not scan nearby networks. Never enter or share your Wi-Fi password here.
+</p>
+
+</section>
+
+</main>
+
+<footer>
+MobileShield • Educational Cybersecurity Project
+</footer>
+
+<script>
+
+const API = 'http://127.0.0.1:5000';
+
+async function loadWindowsSecurity() {
+  const errorBox = document.getElementById('windowsError');
+  errorBox.style.display = 'none';
+
+  try {
+    const response = await fetch(API + '/api/windows-security', {
+      cache: 'no-store'
+    });
+
+    if (!response.ok) {
+      throw new Error('HTTP ' + response.status);
+    }
+
+    const data = await response.json();
+
+    if (data.status !== 'Success') {
+      throw new Error(data.message || 'Security data unavailable');
+    }
+
+    function showStatus(id, value) {
+      const element = document.getElementById(id);
+      element.textContent = value === true || value === 1
+        ? 'Enabled'
+        : value === false || value === 0
+        ? 'Disabled'
+        : 'Unknown';
+
+      element.className =
+        value === true || value === 1 ? 'good' :
+        value === false || value === 0 ? 'bad' : 'warn';
+    }
+
+    showStatus('defAntivirus', data.defender.antivirus);
+    showStatus('defRealtime', data.defender.real_time_protection);
+    showStatus('defAntispyware', data.defender.antispyware);
+    showStatus('defService', data.defender.antimalware_service);
+
+    const profiles = data.firewall || [];
+
+    function firewallStatus(name) {
+      const profile = profiles.find(
+        p => p.Name.toLowerCase() === name.toLowerCase()
+      );
+
+      return profile ? profile.Enabled : null;
+    }
+
+    showStatus('fwDomain', firewallStatus('Domain'));
+    showStatus('fwPrivate', firewallStatus('Private'));
+    showStatus('fwPublic', firewallStatus('Public'));
+
+    document.getElementById('windowsUpdated').textContent =
+      'Last updated: ' + new Date(data.last_updated).toLocaleString();
+
+  } catch (error) {
+    errorBox.textContent =
+      'Unable to retrieve Windows security data: ' + error.message;
+    errorBox.style.display = 'block';
+  }
+}
+
+document.getElementById('refreshWindowsBtn')
+  .addEventListener('click', loadWindowsSecurity);
+
+loadWindowsSecurity();
+setInterval(loadWindowsSecurity, 15000);
+
+
+/* NAVIGATION */
+
+document.querySelectorAll('nav button').forEach(b=>{
+b.addEventListener('click',()=>{
+
+document.querySelectorAll('nav button').forEach(x=>{
+x.classList.toggle('active',x===b);
+});
+
+document.querySelectorAll('.tab').forEach(x=>{
+x.classList.toggle('hidden',x.id!==b.dataset.tab);
+});
+
+if(b.dataset.tab==='wifi'){
+  loadWifiStatus();
+}
+
+if(b.dataset.tab==='windows'){
+  loadWindowsSecurity();
+}
+
+});
+});
+
+/* DASHBOARD STATUS */
+
+async function refreshStatus(){
+
+const backend=document.getElementById('backendStatus');
+const monitoring=document.getElementById('monitorStatus');
+
+try{
+
+const r=await fetch(API+'/api/dashboard');
+
+if(!r.ok) throw new Error('Backend response error');
+
+const d=await r.json();
+
+backend.textContent=d.backend||'Online';
+backend.className='good';
+
+document.getElementById('deviceStatus').textContent=
+d.android_device||'Not Connected';
+
+monitoring.textContent=d.monitoring||'Ready';
+monitoring.className='good';
+
+document.getElementById('lastUpdated').textContent=
+d.last_updated?new Date(d.last_updated).toLocaleString():'Just now';
+
+}catch(e){
+
+backend.textContent='Offline';
+backend.className='bad';
+
+monitoring.textContent='Unavailable';
+monitoring.className='bad';
+
+document.getElementById('lastUpdated').textContent=
+'Could not reach backend';
+
+}
+
+}
+
+document.getElementById('refreshBtn').addEventListener('click',refreshStatus);
+
+refreshStatus();
+setInterval(refreshStatus,10000);
+
+/* NEW LIVE WIFI STATUS FUNCTION */
+
+async function loadWifiStatus(){
+
+const statusElement=document.getElementById('liveWifiStatus');
+const errorBox=document.getElementById('liveWifiError');
+
+errorBox.style.display='none';
+
+try{
+
+const response=await fetch(API+'/api/wifi',{
+cache:'no-store'
+});
+
+if(!response.ok){
+throw new Error('API returned HTTP '+response.status);
+}
+
+const data=await response.json();
+
+if(data.status==='Error'||data.status==='Unsupported'){
+throw new Error(data.message||'Wi-Fi information unavailable');
+}
+
+const status=data.status||'Unknown';
+
+statusElement.textContent=status;
+
+statusElement.className=
+status==='Connected'?'good':
+status==='Disconnected'?'bad':'warn';
+
+document.getElementById('liveWifiSSID').textContent=
+data.ssid||'Not connected';
+
+document.getElementById('liveWifiSignal').textContent=
+data.signal||'N/A';
+
+document.getElementById('liveWifiAuth').textContent=
+data.authentication||'N/A';
+
+document.getElementById('liveWifiUpdated').textContent=
+'Last updated: '+
+(data.last_updated?
+new Date(data.last_updated).toLocaleString():
+'Not provided');
+
+}catch(error){
+
+statusElement.textContent='Unavailable';
+statusElement.className='bad';
+
+document.getElementById('liveWifiSSID').textContent='N/A';
+document.getElementById('liveWifiSignal').textContent='N/A';
+document.getElementById('liveWifiAuth').textContent='N/A';
+
+document.getElementById('liveWifiUpdated').textContent=
+'Wi-Fi data could not be retrieved.';
+
+errorBox.textContent=
+'Cannot retrieve Windows Wi-Fi data. Make sure the Python backend is running. Details: '+
+error.message;
+
+errorBox.style.display='block';
+
+}
+
+}
+
+document.getElementById('refreshWifiBtn')
+.addEventListener('click',loadWifiStatus);
+
+/* AUTOMATIC WIFI REFRESH */
+
+loadWifiStatus();
+setInterval(loadWifiStatus,15000);
+
+/* PRIVACY PERMISSION ANALYZER */
+
+const permissions=[
+['Camera',10],
+['Microphone',15],
+['Location',20],
+['Contacts',15],
+['SMS',20],
+['Phone',10],
+['Files',10],
+['Notifications',5]
+];
+
+const checks=document.getElementById('permissionChecks');
+
+permissions.forEach(([name,weight])=>{
+
+const label=document.createElement('label');
+label.className='check';
+
+const input=document.createElement('input');
+input.type='checkbox';
+input.value=name;
+input.dataset.weight=weight;
+
+label.append(input,document.createTextNode(`${name} (${weight})`));
+
+checks.append(label);
+
+});
+
+document.getElementById('analyzeBtn').addEventListener('click',()=>{
+
+const selected=[
+...checks.querySelectorAll('input:checked')
+];
+
+const score=Math.min(
+100,
+selected.reduce((s,x)=>s+Number(x.dataset.weight),0)
+);
+
+let level=
+score<=20?'Low':
+score<=45?'Medium':
+score<=70?'High':'Critical';
+
+document.getElementById('riskScore').textContent=
+score+' / 100';
+
+document.getElementById('riskLevel').textContent=
+level+' Risk';
+
+document.getElementById('riskLevel').style.color=
+level==='Low'?'#42d3b2':
+level==='Medium'?'#f4c96b':'#ff7272';
+
+document.getElementById('resultApp').textContent=
+'Application: '+
+(document.getElementById('appName').value.trim()||'Unnamed app')+
+' • Category: '+
+document.getElementById('category').value;
+
+const list=document.getElementById('selectedList');
+list.replaceChildren();
+
+selected.forEach(x=>{
+const li=document.createElement('li');
+li.textContent=x.value;
+list.append(li);
+});
+
+const tips=document.getElementById('recommendations');
+tips.replaceChildren();
+
+const advice=selected.length?
+[
+'Allow only permissions needed for the app’s core features.',
+'Review permissions periodically in your device settings.',
+'Check the app developer and install apps from trusted sources.'
+]:
+[
+'No permissions selected. Review the app’s permission list on your device.'
+];
+
+advice.forEach(t=>{
+const li=document.createElement('li');
+li.textContent=t;
+tips.append(li);
+});
+
+document.getElementById('privacyResult')
+.classList.remove('hidden');
+
+});
+
+document.getElementById('clearBtn').addEventListener('click',()=>{
+
+document.getElementById('appName').value='';
+
+checks.querySelectorAll('input').forEach(x=>{
+x.checked=false;
+});
+
+document.getElementById('privacyResult')
+.classList.add('hidden');
+
+});
+
+/* MANUAL WIFI SECURITY ASSESSMENT */
+
+document.getElementById('wifiAnalyze').addEventListener('click',()=>{
+
+const type=document.getElementById('wifiType').value;
+
+if(!type){
+alert('Please select a Wi-Fi security type.');
+return;
+}
+
+let level,advice;
+
+if(type==='wpa3'){
+
+level='Strong';
+advice='WPA3-Personal is the preferred option when supported by your devices.';
+
+}else if(type==='wpa2'){
+
+level='Good';
+advice='WPA2 with AES is generally acceptable. Use a strong, unique Wi-Fi passphrase.';
+
+}else if(type==='wpa'){
+
+level='Weak';
+advice='Older WPA or mixed legacy security should be replaced with WPA2-AES or WPA3.';
+
+}else if(type==='wep'){
+
+level='Unsafe';
+advice='WEP is obsolete and insecure. Change the router security mode.';
+
+}else{
+
+level='Unsafe';
+advice='An open network has no Wi-Fi encryption. Enable WPA2-AES or WPA3.';
+
+}
+
+const tips=[
+'Use a long, unique Wi-Fi passphrase.',
+'Change the router administrator password.',
+'Disable WPS if it is not needed.',
+'Keep router firmware updated.',
+'Use a guest network for visitors and smart devices.'
+];
+
+document.getElementById('wifiLevel').textContent=level;
+
+document.getElementById('wifiLevel').className=
+'result '+(level==='Strong'||level==='Good'?'good':'bad');
+
+document.getElementById('wifiAdvice').textContent=
+advice+' Network: '+
+(document.getElementById('wifiName').value.trim()||'Not specified');
+
+const ul=document.getElementById('wifiTips');
+ul.replaceChildren();
+
+tips.forEach((t,i)=>{
+
+const li=document.createElement('li');
+li.textContent=t+(
+(i===0&&document.getElementById('routerPass').checked)||
+(i===1&&document.getElementById('wpsOff').checked)||
+(i===2&&document.getElementById('firmware').checked)||
+(i===3&&document.getElementById('guest').checked)
+?' (checked in checklist)':''
+);
+
+ul.append(li);
+
+});
+
+document.getElementById('wifiResult')
+.classList.remove('hidden');
+
+});
+
+</script>
+
+</body>
+</html>
